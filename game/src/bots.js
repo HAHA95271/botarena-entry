@@ -76,6 +76,29 @@ export const BOTS = [
       return clampBid(order.cost + 2, order);
     },
   },
+  {
+    id: 'apex', name: 'Apex', color: '#f72585',
+    blurb: 'High-margin aggressive hunter that bids aggressively when margin is high and capacity is safe.',
+    bid({ order, ownCapacity, ordersLeft }) {
+      if (ownCapacity < order.size) return null;
+      const margin = order.ceiling - order.cost;
+      if (margin < 4) return null;
+      const agg = margin > 10 ? 0.3 : 0.6;
+      return clampBid(order.cost + Math.max(1, Math.ceil(margin * agg)), order);
+    },
+  },
+  {
+    id: 'tempo', name: 'Tempo', color: '#7209b7',
+    blurb: 'Pacing strategist that hoards capacity early and strikes selectively based on order size and half.',
+    bid({ order, ownCapacity, ordersLeft, half }) {
+      if (ownCapacity < order.size) return null;
+      if (half === 1 && ordersLeft > 18 && order.size < 3) return null;
+      const margin = order.ceiling - order.cost;
+      if (margin <= 2) return null;
+      const factor = order.size >= 4 ? 0.4 : 0.7;
+      return clampBid(order.cost + Math.max(1, Math.floor(margin * factor)), order);
+    },
+  },
 ];
 
 export const botById = (id) => BOTS.find(b => b.id === id) || BOTS[0];
