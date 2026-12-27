@@ -116,10 +116,10 @@ function renderLeague() {
   const { rows, duels } = runLeague(BOTS);
   app.innerHTML = `<h1>Leaderboard — round-robin league</h1>
     <p class="mut">Every pair, seeds 11 / 42 / 97, each duel played in both seatings (${duels.length} duels). 3 pts per win, 1 per draw.</p>
-    <div class="card"><table><tr><th>#</th><th>Bot</th><th>Style</th><th>W</th><th>D</th><th>L</th><th>League pts</th><th>Avg score</th></tr>
+    <div class="card"><table><tr><th>#</th><th>Bot</th><th>Style</th><th>W</th><th>D</th><th>L</th><th>Win %</th><th>League pts</th><th>Avg score</th></tr>
     ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><b style="color:${botById(r.id).color};font-size:19px">${esc(r.name)}</b></td>
       <td class="mut">${esc(botById(r.id).blurb)}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
-      <td><b style="font-size:22px">${r.pts}</b></td><td>${r.avg}</td></tr>`).join('')}</table></div>
+      <td>${Math.round((r.w / r.games) * 100)}%</td><td><b style="font-size:22px">${r.pts}</b></td><td>${r.avg}</td></tr>`).join('')}</table></div>
     <div class="card"><h2>Latest duel logs</h2><table><tr><th>Seed</th><th>Match</th><th>Total</th><th>Winner</th><th>Log hash</th></tr>
     ${duels.slice(-8).map(d => `<tr><td>${d.seed}</td><td>${esc(botById(d.botX).name)} vs ${esc(botById(d.botY).name)}</td>
       <td>${d.totalX} : ${d.totalY}</td><td>${d.winner === 'draw' ? 'draw' : esc(botById(d.winner).name)}</td><td>#${d.hash}</td></tr>`).join('')}</table></div>`;
